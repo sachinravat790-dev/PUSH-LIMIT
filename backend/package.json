@@ -1,0 +1,35 @@
+{
+  "name": "push-limit-backend",
+  "version": "1.0.0",
+  "description": "Push Limit E-Commerce Buyer Account Backend (Hardened Security + MongoDB)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "verify:day1": "node src/scripts/verifyDay1.js",
+    "verify:day2": "node src/scripts/verifyDay2.js",
+    "verify:day3": "node src/scripts/verifyDay3.js",
+    "verify:day4": "node src/scripts/verifyDay4.js",
+    "verify:day7": "node src/scripts/verifyDay7.js",
+    "verify:day8": "node src/scripts/verifyDay8.js",
+    "verify:day9": "node src/scripts/verifyDay9.js",
+    "verify:day10": "node src/scripts/verifyDay10.js",
+    "verify:assistant": "node src/scripts/verifyAssistant.js",
+    "seed:products": "node src/scripts/seedProducts.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "hpp": "^0.2.3",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "multer": "^2.5.0",
+    "zod": "^3.24.1"
+  }
+}
