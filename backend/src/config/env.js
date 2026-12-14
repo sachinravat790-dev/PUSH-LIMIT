@@ -38,6 +38,7 @@ const envSchema = z.object({
   SMS_PROVIDER: z.enum(['dev', 'msg91', 'twilio']).default('dev'),
   MSG91_AUTH_KEY: z.string().trim().optional(),
   MSG91_OTP_TEMPLATE_ID: z.string().trim().optional(),
+  MSG91_ORDER_TEMPLATE_ID: z.string().trim().optional(),
   GOOGLE_CLIENT_ID: z.string().trim().optional(),
   GEMINI_API_KEY: z.string().trim().optional(),
 });

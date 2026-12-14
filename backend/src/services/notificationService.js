@@ -10,7 +10,11 @@ function maskMobile(mobile) {
  * Dispatches 6-digit OTP via configured SMS provider (MSG91 in prod, safe dev hook locally).
  */
 export async function sendOtpSms({ mobile, otp, purpose }) {
-  if (env.SMS_PROVIDER === 'msg91' && env.MSG91_AUTH_KEY && env.MSG91_OTP_TEMPLATE_ID) {
+  if (env.SMS_PROVIDER === 'msg91') {
+    if (!env.MSG91_AUTH_KEY || !env.MSG91_OTP_TEMPLATE_ID) {
+      throw new Error('MSG91_AUTH_KEY and MSG91_OTP_TEMPLATE_ID must be configured');
+    }
+
     const res = await fetch('https://control.msg91.com/api/v5/otp', {
       method: 'POST',
       headers: {
@@ -24,8 +28,9 @@ export async function sendOtpSms({ mobile, otp, purpose }) {
       }),
     });
 
-    if (!res.ok) {
-      throw new Error('SMS provider failed to deliver OTP');
+    const data = await res.json().catch(() => null);
+    if (!res.ok || data?.type === 'error') {
+      throw new Error(data?.message || 'MSG91 failed to deliver OTP SMS');
     }
     return { provider: 'msg91', status: 'sent' };
   }
@@ -49,8 +54,43 @@ export async function dispatchBuyerNotification({
   message,
   orderNumber,
 }) {
+  let smsStatus = mobile ? 'queued' : 'skipped';
+
+  if (
+    mobile &&
+    env.SMS_PROVIDER === 'msg91' &&
+    env.MSG91_AUTH_KEY &&
+    env.MSG91_ORDER_TEMPLATE_ID &&
+    orderNumber
+  ) {
+    try {
+      const res = await fetch('https://control.msg91.com/api/v5/flow', {
+        method: 'POST',
+        headers: {
+          authkey: env.MSG91_AUTH_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          template_id: env.MSG91_ORDER_TEMPLATE_ID,
+          short_url: '0',
+          recipients: [
+            {
+              mobiles: `91${mobile}`,
+              order_number: orderNumber,
+              summary: title,
+            },
+          ],
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      smsStatus = res.ok && data?.type !== 'error' ? 'sent' : 'failed';
+    } catch {
+      smsStatus = 'failed';
+    }
+  }
+
   const channels = {
-    sms: mobile ? 'queued' : 'skipped',
+    sms: smsStatus,
     whatsapp: mobile ? 'queued' : 'skipped',
     email: email ? 'queued' : 'skipped',
   };
